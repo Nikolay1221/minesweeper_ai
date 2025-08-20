@@ -1,0 +1,139 @@
+# Конфигурация для коллаборативного обучения PAFG + DQN
+# Настройки для постепенного перехода от PAFG к DQN
+
+# Игровые настройки
+game:
+  width: 16
+  height: 16
+  mines: 40
+  max_moves: 1000
+
+# Настройки нейронной сети
+network:
+  hidden_layers: [256, 128, 64]
+  learning_rate: 0.001
+  batch_size: 32
+  target_update_frequency: 100
+  memory_size: 50000
+  
+# Настройки обучения
+training:
+  total_episodes: 12000
+  save_interval: 1000
+  evaluation_interval: 500
+  early_stopping_patience: 2000
+  
+# Настройки epsilon для exploration
+epsilon:
+  start: 0.9
+  end: 0.05
+  decay: 0.9995
+  
+# Фазы адаптивного обучения
+learning_phases:
+  - name: "PAFG_DOMINANCE"
+    description: "Доминирование PAFG, DQN изучает основы"
+    episodes: 2000
+    pafg_weight: 0.9
+    dqn_weight: 0.1
+    epsilon_start: 0.9
+    epsilon_end: 0.7
+    
+  - name: "COLLABORATION"
+    description: "Активное сотрудничество PAFG и DQN"
+    episodes: 3000
+    pafg_weight: 0.7
+    dqn_weight: 0.3
+    epsilon_start: 0.7
+    epsilon_end: 0.5
+    
+  - name: "TRANSITION"
+    description: "Равное участие обеих стратегий"
+    episodes: 2000
+    pafg_weight: 0.5
+    dqn_weight: 0.5
+    epsilon_start: 0.5
+    epsilon_end: 0.3
+    
+  - name: "DQN_DOMINANCE"
+    description: "Доминирование DQN, PAFG как советник"
+    episodes: 2000
+    pafg_weight: 0.3
+    dqn_weight: 0.7
+    epsilon_start: 0.3
+    epsilon_end: 0.1
+    
+  - name: "AUTONOMOUS"
+    description: "Автономная работа DQN"
+    episodes: 3000
+    pafg_weight: 0.1
+    dqn_weight: 0.9
+    epsilon_start: 0.1
+    epsilon_end: 0.05
+
+# Настройки PAFG решателя
+pafg:
+  use_safe_neighborhood: true
+  enable_advanced_reasoning: true
+  enable_guessing: true
+  max_guessing_depth: 3
+  
+# Настройки коллаборативного обучения
+collaborative:
+  num_agents: 4
+  shared_knowledge_size: 50000
+  strategy_types:
+    - "HYBRID_PAFG_FIRST"
+    - "HYBRID_DQN_FIRST"
+    - "ADAPTIVE"
+    - "PAFG_ONLY"
+  
+# Награды
+rewards:
+  game_won: 50.0
+  mine_hit: -50.0
+  safe_cell: 1.0
+  progress_bonus: 2.0
+  move_penalty: -0.01
+  
+# Пути для сохранения
+paths:
+  models: "./models"
+  logs: "./logs"
+  checkpoints: "./checkpoints"
+  plots: "./logs/plots"
+  
+# Настройки логирования
+logging:
+  level: "INFO"
+  save_training_data: true
+  save_plots: true
+  plot_interval: 1000
+  
+# Настройки визуализации
+visualization:
+  window_width: 1400
+  window_height: 900
+  fps: 30
+  update_interval: 100
+  show_charts: true
+  
+# Оптимизация производительности
+performance:
+  use_gpu: true
+  parallel_training: false
+  num_workers: 4
+  prefetch_factor: 2
+  
+# Настройки для тестирования
+testing:
+  test_episodes: 1000
+  test_interval: 5000
+  save_test_results: true
+  
+# Экспериментальные настройки
+experimental:
+  use_prioritized_replay: false
+  use_double_dqn: false
+  use_dueling_dqn: false
+  noise_scale: 0.1 
